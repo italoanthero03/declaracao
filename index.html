@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>de Eric para Isabela</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['"Fraunces"', 'Georgia', 'serif'],
+                        puff: ['"DynaPuff"', 'system-ui', 'sans-serif'],
+                        spotify: ['"Spotify Mix"', '"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        @font-face {
+            font-family: "Spotify Mix";
+            src: local("Spotify Mix"), local("SpotifyMix"), local("SpotifyMix-Bold"), local("Spotify Mix Bold");
+            font-style: normal;
+            font-weight: 700;
+            font-display: swap;
+        }
+
+        .slide {
+            opacity: 0;
+            transform: translateX(36px);
+            pointer-events: none;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            padding-bottom: calc(96px + env(safe-area-inset-bottom));
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        /* Arena polar com raio vertical contido para não encostar no texto */
+        .cta-arena {
+            --radius-start-x: clamp(138px, 34vw, 285px);
+            --radius-end-x: clamp(92px, 23vw, 195px);
+            --radius-start-y: clamp(64px, 12vw, 96px);
+            --radius-end-y: clamp(46px, 8.5vw, 68px);
+            --arrow-size: clamp(22px, 5.2vw, 38px);
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 100%;
+            max-width: 720px;
+            min-height: calc(var(--radius-start-y) * 2 + 44px);
+            margin-top: auto;
+            margin-bottom: 6px;
+        }
+
+        .arrow-missile {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: var(--arrow-size);
+            height: var(--arrow-size);
+            transform-origin: center center;
+            pointer-events: none;
+            user-select: none;
+            filter:
+                drop-shadow(0 0 6px rgba(255, 242, 0, 0.9)) drop-shadow(0 0 14px rgba(255, 10, 0, 0.95)) drop-shadow(0 3px 0 #3b0000);
+            animation: polarConverge 0.95s ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+
+        .arrow-missile svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .dir-right {
+            --angle: 0deg;
+            --delay: 0s;
+        }
+
+        .dir-left {
+            --angle: 180deg;
+            --delay: 0.08s;
+        }
+
+        .dir-down {
+            --angle: 90deg;
+            --delay: 0.16s;
+        }
+
+        .dir-up {
+            --angle: -90deg;
+            --delay: 0.24s;
+        }
+
+        .dir-down-right {
+            --angle: 35deg;
+            --delay: 0.12s;
+        }
+
+        .dir-down-left {
+            --angle: 145deg;
+            --delay: 0.20s;
+        }
+
+        .dir-up-right {
+            --angle: -35deg;
+            --delay: 0.28s;
+        }
+
+        .dir-up-left {
+            --angle: -145deg;
+            --delay: 0.36s;
+        }
+
+        @keyframes polarConverge {
+            0% {
+                opacity: 0.25;
+                transform:
+                    translate(-50%, -50%) rotate(calc(var(--angle) + 180deg)) translate(var(--radius-start-x), 0px) rotate(180deg) scale(0.8);
+            }
+
+            55% {
+                opacity: 1;
+                transform:
+                    translate(-50%, -50%) rotate(calc(var(--angle) + 180deg)) translate(calc((var(--radius-start-x) + var(--radius-end-x)) * 0.5), 0px) rotate(180deg) scale(1.16);
+            }
+
+            100% {
+                opacity: 0.2;
+                transform:
+                    translate(-50%, -50%) rotate(calc(var(--angle) + 180deg)) translate(var(--radius-end-x), 0px) rotate(180deg) scale(0.9);
+            }
+        }
+
+        .dir-up,
+        .dir-down {
+            animation-name: polarConvergeVertical;
+        }
+
+        .dir-up-right,
+        .dir-up-left,
+        .dir-down-right,
+        .dir-down-left {
+            animation-name: polarConvergeDiag;
+        }
+
+        @keyframes polarConvergeVertical {
+            0% {
+                opacity: 0.25;
+                transform:
+                    translate(-50%, -50%) rotate(calc(var(--angle) + 180deg)) translateX(var(--radius-start-y)) rotate(180deg) scale(0.8);
+            }
+
+            55% {
+                opacity: 1;
+                transform:
+                    translate(-50%, -50%) rotate(calc(var(--angle) + 180deg)) translateX(calc((var(--radius-start-y) + var(--radius-end-y)) * 0.5)) rotate(180deg) scale(1.14);
+            }
+
+            100% {
+                opacity: 0.2;
+                transform:
+                    translate(-50%, -50%) rotate(calc(var(--angle) + 180deg)) translateX(var(--radius-end-y)) rotate(180deg) scale(0.88);
+            }
+        }
+
+        @keyframes polarConvergeDiag {
+            0% {
+                opacity: 0.25;
+                transform:
+                    translate(-50%, -50%) rotate(calc(var(--angle) + 180deg)) translateX(calc(var(--radius-start-y) * 1.18)) rotate(180deg) scale(0.8);
+            }
+
+            55% {
+                opacity: 1;
+                transform:
+                    translate(-50%, -50%) rotate(calc(var(--angle) + 180deg)) translateX(calc((var(--radius-start-y) + var(--radius-end-y)) * 0.62)) rotate(180deg) scale(1.14);
+            }
+
+            100% {
+                opacity: 0.2;
+                transform:
+                    translate(-50%, -50%) rotate(calc(var(--angle) + 180deg)) translateX(calc(var(--radius-end-y) * 1.05)) rotate(180deg) scale(0.88);
+            }
+        }
+
+        .sparkle {
+            position: absolute;
+            color: #fff200;
+            font-size: clamp(0.9rem, 3vw, 1.35rem);
+            pointer-events: none;
+            text-shadow: 0 0 8px #ff0000, 0 0 16px #ffffff;
+            animation: sparklePop 0.65s ease-in-out infinite alternate;
+        }
+
+        .sp-1 {
+            top: 20%;
+            left: 22%;
+            animation-delay: 0s;
+        }
+
+        .sp-2 {
+            top: 20%;
+            right: 22%;
+            animation-delay: 0.2s;
+            color: #ff9ec5;
+        }
+
+        .sp-3 {
+            bottom: 20%;
+            left: 24%;
+            animation-delay: 0.35s;
+            color: #ffffff;
+        }
+
+        .sp-4 {
+            bottom: 20%;
+            right: 24%;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes sparklePop {
+            0% {
+                transform: scale(0.6) rotate(0deg);
+                opacity: 0.35;
+            }
+
+            100% {
+                transform: scale(1.45) rotate(45deg);
+                opacity: 1;
+            }
+        }
+
+        .controls-bar {
+            bottom: calc(14px + env(safe-area-inset-bottom));
+        }
+    </style>
+</head>
+
+<body
+    class="font-sans text-[#111115] h-dvh overflow-hidden flex flex-col select-none sm:select-auto bg-gradient-to-r from-slate-300 to-white">
+    <template id="arrow-template">
+        <svg viewBox="0 0 64 64" fill="none">
+            <defs>
+                <linearGradient id="redGlitterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff6b6b" />
+                    <stop offset="35%" stop-color="#e10600" />
+                    <stop offset="70%" stop-color="#ff1e56" />
+                    <stop offset="100%" stop-color="#7a0000" />
+                </linearGradient>
+            </defs>
+            <path d="M6 22H36V9L59 32L36 55V42H6V22Z" fill="url(#redGlitterGrad)" stroke="#fff200" stroke-width="3"
+                stroke-linejoin="round" />
+            <circle cx="20" cy="28" r="2.2" fill="#ffffff" />
+            <circle cx="32" cy="34" r="2.5" fill="#fff200" />
+            <circle cx="44" cy="30" r="2" fill="#ffd6e0" />
+            <circle cx="26" cy="38" r="1.8" fill="#ffffff" />
+        </svg>
+    </template>
+
+    <main class="relative flex-1 w-full overflow-hidden" id="deck">
+        <!-- Slide 1 -->
+        <section
+            class="slide active absolute inset-0 overflow-y-auto flex flex-col justify-start items-center text-center px-4 sm:px-5 pt-5 sm:pt-7 gap-3 sm:gap-4">
+            <h1
+                class="font-spotify font-bold text-[clamp(1.15rem,4.8vw,2.2rem)] max-w-[24ch] leading-[1.2] shrink-0 text-black">
+                Você sabe o que esses 4 cantores têm em comum?
+            </h1>
+
+            <div class="w-[min(320px,86vw)] sm:w-[min(340px,86vw)] aspect-square p-3 rounded-2xl shadow-md overflow-hidden shrink-0"
+                aria-label="Imagem dos quatro cantores">
+                <img src="https://i.ibb.co/gFcpxVPg/53e84c03-fffd-4860-89ea-4f86d165b249.webp"
+                    alt="53e84c03 fffd 4860 89ea 4f86d165b249" alt="Ferrugem, BK, Delacruz e Bebeto"
+                    class="w-full h-full object-cover rounded-xl block" />
+            </div>
+
+            <div class="cta-arena shrink-0 mt-3 sm:mt-5">
+                <span class="sparkle sp-1" aria-hidden="true">✦</span>
+                <span class="sparkle sp-2" aria-hidden="true">✧</span>
+                <span class="sparkle sp-3" aria-hidden="true">✦</span>
+                <span class="sparkle sp-4" aria-hidden="true">✧</span>
+
+                <span class="arrow-missile dir-right" data-arrow aria-hidden="true"></span>
+                <span class="arrow-missile dir-left" data-arrow aria-hidden="true"></span>
+                <span class="arrow-missile dir-up" data-arrow aria-hidden="true"></span>
+                <span class="arrow-missile dir-down" data-arrow aria-hidden="true"></span>
+                <span class="arrow-missile dir-up-right" data-arrow aria-hidden="true"></span>
+                <span class="arrow-missile dir-up-left" data-arrow aria-hidden="true"></span>
+                <span class="arrow-missile dir-down-right" data-arrow aria-hidden="true"></span>
+                <span class="arrow-missile dir-down-left" data-arrow aria-hidden="true"></span>
+
+                <button
+                    class="relative z-10 inline-flex items-center justify-center text-white border-2 border-[#fff200] rounded-[6px] px-3.5 sm:px-5 py-2 sm:py-2.5 font-extrabold text-[clamp(0.68rem,2.6vw,0.92rem)] tracking-[0.04em] uppercase cursor-pointer bg-[linear-gradient(180deg,#ff2a1f_0%,#e10600_52%,#8a0000_100%)] outline outline-[3px] outline-black shadow-[0_0_0_3px_#fff200,0_0_24px_rgba(255,0,0,0.85),0_6px_0_#000000] animate-bounce hover:scale-105 active:translate-y-[3px] active:shadow-[0_0_0_3px_#fff200,0_2px_0_#000000] transition-transform"
+                    onclick="nextSlide()">
+                    PARA DESCOBRIR CLIQUE AQUI
+                </button>
+            </div>
+        </section>
+
+        <!-- Slide 2: Ferrugem -->
+        <section
+            class="slide absolute inset-0 overflow-y-auto flex flex-col justify-start items-center text-center px-4 sm:px-5 pt-14 sm:pt-16 gap-3.5 sm:gap-4">
+            <div class="shrink-0">
+                <h2 class="font-spotify font-bold text-[clamp(1.35rem,5.5vw,2.3rem)] max-w-[24ch] leading-[1.15]">
+                    Ferrugem</h2>
+                <p class="text-[#5c5c6e] text-[clamp(0.92rem,3.6vw,1.12rem)] mt-1">Só de olhar</p>
+            </div>
+            <div class="w-[min(270px,74vw)] h-[min(320px,84vw)] overflow-hidden shrink-0">
+                <img src="https://i.ibb.co/HLvgYVSF/Ferrugem.png" alt="Ferrugem"
+                    class="w-full h-full object-contain rounded-[10px] block" />
+            </div>
+            <p
+                class="lyrics max-w-[38ch] bg-[#f5f5f7] border border-[#dcdce4] px-4 sm:px-5 py-3.5 sm:py-4 rounded-[12px] font-spotify font-bold text-[clamp(1rem,4vw,1.3rem)] leading-[1.45] tracking-[-0.015em]">
+                "Só de olhar pra você, eu fiquei apaixonado, quantas loucura, vai entender. Coração tá disparado..."
+            </p>
+        </section>
+
+        <!-- Slide 3: BK -->
+        <section
+            class="slide absolute inset-0 overflow-y-auto flex flex-col justify-start items-center text-center px-4 sm:px-5 pt-14 sm:pt-16 gap-3.5 sm:gap-4">
+            <div class="shrink-0">
+                <h2 class="font-spotify font-bold text-[clamp(1.35rem,5.5vw,2.3rem)] max-w-[24ch] leading-[1.15]">BK
+                </h2>
+                <p class="text-[#5c5c6e] text-[clamp(0.92rem,3.6vw,1.12rem)] mt-1">Deusa - 22Dinizz, Anchietx, Nansy
+                    Silvvz</p>
+            </div>
+            <div class="w-[min(270px,74vw)] h-[min(320px,84vw)] overflow-hidden shrink-0">
+                <img src="https://i.ibb.co/G3sdVrGV/BK.png" alt="BK"
+                    class="w-full h-full object-contain rounded-[10px] block" />
+            </div>
+            <p
+                class="lyrics max-w-[38ch] bg-[#f5f5f7] border border-[#dcdce4] px-4 sm:px-5 py-3.5 sm:py-4 rounded-[12px] font-spotify font-bold text-[clamp(1rem,4vw,1.3rem)] leading-[1.45] tracking-[-0.015em]">
+                "Sei algumas palavras bonitas,
+                tu resume todas elas..."
+            </p>
+        </section>
+
+        <!-- Slide 4: Big Bllakk -->
+        <section
+            class="slide absolute inset-0 overflow-y-auto flex flex-col justify-start items-center text-center px-4 sm:px-5 pt-14 sm:pt-16 gap-3.5 sm:gap-4">
+            <div class="shrink-0">
+                <h2 class="font-spotify font-bold text-[clamp(1.35rem,5.5vw,2.3rem)] max-w-[24ch] leading-[1.15]">Big
+                    Bllakk </h2>
+                <p class="text-[#5c5c6e] text-[clamp(0.92rem,3.6vw,1.12rem)] mt-1">Lulu Santos - Derxan, Pedro Apoema
+                </p>
+            </div>
+            <div class="w-[min(270px,74vw)] h-[min(320px,84vw)] overflow-hidden shrink-0">
+                <img src="https://i.ibb.co/BVTDvf7v/Big-Bllakk.png" alt="Big Bllakk"
+                    class="w-full h-full object-contain rounded-[10px] block" />
+            </div>
+            <p
+                class="lyrics max-w-[38ch] bg-[#f5f5f7] border border-[#dcdce4] px-4 sm:px-5 py-3.5 sm:py-4 rounded-[12px] font-spotify font-bold text-[clamp(1rem,4vw,1.3rem)] leading-[1.45] tracking-[-0.015em]">
+                "Mano, essa mina fez feitiço, acaba comigo só no jeito de olha..."
+            </p>
+        </section>
+
+        <!-- Slide 5: Bebeto -->
+        <section
+            class="slide absolute inset-0 overflow-y-auto flex flex-col justify-start items-center text-center px-4 sm:px-5 pt-14 sm:pt-16 gap-3.5 sm:gap-4">
+            <div class="shrink-0">
+                <h2 class="font-spotify font-bold text-[clamp(1.35rem,5.5vw,2.3rem)] max-w-[24ch] leading-[1.15]">Bebeto
+                </h2>
+                <p class="text-[#5c5c6e] text-[clamp(0.92rem,3.6vw,1.12rem)] mt-1">Essa menina</p>
+            </div>
+            <div class="w-[min(270px,74vw)] h-[min(320px,84vw)] overflow-hidden shrink-0">
+                <img src="https://i.ibb.co/rK5JQ7zz/Bebeto.png" alt="Bebeto"
+                    class="w-full h-full object-contain rounded-[10px] block" />
+            </div>
+            <p
+                class="lyrics max-w-[38ch] bg-[#f5f5f7] border border-[#dcdce4] px-4 sm:px-5 py-3.5 sm:py-4 rounded-[12px] font-spotify font-bold text-[clamp(1rem,4vw,1.3rem)] leading-[1.45] tracking-[-0.015em]">
+                "Essa menina não sabe que eu morro de amores por ela, no meu coração já não cabe de tanto amor que é pra
+                ela..."
+            </p>
+        </section>
+
+        <!-- Seção final: GIF -->
+        <section
+            class="slide absolute inset-0 overflow-y-auto flex flex-col justify-start items-center text-center px-4 sm:px-5 pt-14 sm:pt-16 gap-5">
+            <div class="w-[min(320px,86vw)] overflow-hidden shrink-0">
+                <img src="https://i.ibb.co/CpNtQDf3/e35235a3fe7479b377ce9185012ba676.gif"
+                    alt="e35235a3fe7479b377ce9185012ba676" alt="GIF de beijo" class="w-full h-auto block" />
+            </div>
+            <p class="font-spotify font-bold max-w-[34ch] text-[clamp(1.1rem,4.5vw,1.5rem)] leading-[1.4]">
+                Os versos sintetizam o que eu senti na primeira vez que te vi!!!
+            </p>
+            <div class="w-[min(320px,86vw)] overflow-hidden shrink-0">
+                <img src="https://i.ibb.co/RGBskDkn/Dog-Love-GIF.gif" alt="GIF de cachorro apaixonado"
+                    class="w-full h-auto block" />
+            </div>
+        </section>
+    </main>
+
+    <nav class="controls-bar fixed left-1/2 -translate-x-1/2 hidden flex items-center gap-2 sm:gap-3 bg-white/95 backdrop-blur border border-[#dcdce4] px-3 sm:px-[14px] py-1.5 sm:py-2 rounded-full max-w-[94vw] z-20"
+        aria-label="Navegação">
+        <button
+            class="bg-[#f5f5f7] text-[#111115] border border-[#dcdce4] px-3 sm:px-[13px] py-1.5 sm:py-[7px] rounded-full cursor-pointer font-semibold text-xs sm:text-sm whitespace-nowrap"
+            onclick="prevSlide()">← </button>
+        <span class="text-[#5c5c6e] text-xs sm:text-[0.9rem] min-w-[44px] sm:min-w-[52px] text-center whitespace-nowrap"
+            id="counter">1 / 6</span>
+        <button
+            class="bg-[#f5f5f7] text-red-600 border border-[#dcdce4] px-3 sm:px-[13px] py-1.5 sm:py-[7px] rounded-full cursor-pointer font-semibold text-base sm:text-lg whitespace-nowrap animate-pulse"
+            onclick="nextSlide()" aria-label="Avançar">♥ →</button>
+    </nav>
+
+    <script>
+        const arrowTemplate = document.getElementById('arrow-template');
+        document.querySelectorAll('[data-arrow]').forEach((el) => {
+            el.appendChild(arrowTemplate.content.cloneNode(true));
+        });
+
+        const deck = document.getElementById('deck');
+        const slides = [...document.querySelectorAll('.slide')];
+        const counter = document.getElementById('counter');
+        let current = 0;
+
+        function showSlide(index) {
+            current = (index + slides.length) % slides.length;
+            slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+            counter.textContent = `${current + 1} / ${slides.length}`;
+            document.querySelector('nav').classList.toggle('hidden', current === 0);
+        }
+
+        function nextSlide() { showSlide(current + 1); }
+        function prevSlide() { showSlide(current - 1); }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        deck.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].clientX;
+            touchStartY = e.changedTouches[0].clientY;
+        }, { passive: true });
+
+        deck.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                if (dx < 0) nextSlide();
+                else prevSlide();
+            }
+        }, { passive: true });
+    </script>
+</body>
+
+</html>
